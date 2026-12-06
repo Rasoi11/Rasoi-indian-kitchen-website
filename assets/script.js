@@ -10,15 +10,15 @@
   // right whatever timezone the visitor is in. Keep in sync with contact.html.
   const openEl = document.querySelector('[data-open-today]');
   if (openEl) {
-    // Weekly hours, 0 = Sunday. Times as 'HH:MM'. Empty = closed.
+    // Weekly kitchen hours (end = last food orders), 0 = Sunday. 'HH:MM'. Empty = closed.
     const WEEK = {
-      0: [['12:00', '15:00'], ['17:00', '22:30']],
+      0: [['12:00', '15:00'], ['17:00', '21:00']],
       1: [],
       2: [['17:00', '21:00']],
       3: [['17:00', '21:00']],
       4: [['17:00', '21:00']],
       5: [['17:00', '22:00']],
-      6: [['12:00', '15:00'], ['17:00', '22:30']]
+      6: [['12:00', '15:00'], ['17:00', '22:00']]
     };
     // Date-specific overrides (YYYY-MM-DD). These win over the weekly hours.
     const SPECIAL = {};
@@ -60,18 +60,21 @@
     };
 
     const todays = hoursFor(today);
-    const stillOpenLater = todays.some(([, close]) => toMins(close) > nowMins);
+    const current = todays.find(([o, c]) => toMins(o) <= nowMins && nowMins < toMins(c));
+    const nextToday = todays.find(([o]) => toMins(o) > nowMins);
     let text;
-    if (todays.length && stillOpenLater) {
-      text = 'Open today ' + fmtDay(todays);
+    if (current) {
+      text = 'Kitchen open · Last orders ' + fmt(current[1]);
+    } else if (nextToday) {
+      text = 'Food today from ' + fmt(nextToday[0]) + ' · Last orders ' + fmt(nextToday[1]);
     } else {
-      // Closed for the rest of today — show the next day we open.
+      // Kitchen done for today — show the next day we serve food.
       for (let i = 1; i <= 14; i++) {
         const d = new Date(today.getTime() + i * 864e5);
         const h = hoursFor(d);
         if (!h.length) continue;
         const label = i === 1 ? 'tomorrow' : DAYS[d.getUTCDay()];
-        text = (todays.length ? 'Closed now' : 'Closed today') + ' · Open ' + label + ' ' + fmtDay(h);
+        text = (todays.length ? 'Kitchen closed' : 'Closed today') + ' · Food from ' + fmt(h[0][0]) + ' ' + label;
         break;
       }
     }
