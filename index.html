@@ -76,6 +76,10 @@
     },
     "openingHoursSpecification": [
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday"], "opens": "17:00", "closes": "21:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "17:00", "closes": "22:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "12:00", "closes": "15:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday"], "opens": "17:00", "closes": "21:00" }
+    ], "opens": "17:00", "closes": "21:00" },
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday"], "opens": "17:00", "closes": "22:00" },
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "12:00", "closes": "15:00" },
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "17:00", "closes": "22:00" }
@@ -350,12 +354,14 @@
         <a href="https://maps.google.com/?q=Rasoi+Indian+Kitchen+Pontlliw" target="_blank" rel="noopener" class="link-arrow">Directions</a>
       </div>
       <div class="footer__col">
-        <h4>Hours</h4>
+        <h4>Kitchen hours</h4>
         <dl class="hours">
-                    <dt>Tue–Thu</dt><dd>5–9pm</dd>
+          <dt>Tue–Thu</dt><dd>5–9pm</dd>
           <dt>Fri</dt><dd>5–10pm</dd>
-          <dt>Sat–Sun</dt><dd>12–3pm · 5–10pm</dd>
+          <dt>Sat</dt><dd>12–3pm · 5–10pm</dd>
+          <dt>Sun</dt><dd>12–3pm · 5–9pm</dd>
         </dl>
+        <p class="hours-note">Times shown are last food orders. The restaurant stays open after for drinks.</p>
       </div>
       <div class="footer__col">
         <h4>Contact</h4>
