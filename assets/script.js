@@ -6,10 +6,10 @@
   const yr = document.getElementById('year');
   if (yr) yr.textContent = new Date().getFullYear();
 
-  // "Open today" line in the utility bar — worked out from UK time so it is
-  // right whatever timezone the visitor is in. Keep in sync with contact.html.
-  const openEl = document.querySelector('[data-open-today]');
-  if (openEl) {
+  // Kitchen hours — the top bar and the festive footer swap are both worked
+  // out from UK time, so they are right whatever timezone the visitor is in.
+  // Keep in sync with the footer hours, contact.html and christmas.html.
+  (function () {
     // Weekly kitchen hours (end = last food orders), 0 = Sunday. 'HH:MM'. Empty = closed.
     const WEEK = {
       0: [['12:00', '15:00'], ['17:00', '21:00']],
@@ -20,14 +20,28 @@
       5: [['17:00', '22:00']],
       6: [['12:00', '15:00'], ['17:00', '22:00']]
     };
-    // Date-specific overrides (YYYY-MM-DD). These win over the weekly hours.
+
+    // Christmas 2026: 14 Dec – 3 Jan. Normal hours come back on their own on 4 Jan.
+    const FESTIVE_FROM = '2026-12-14';
+    const FESTIVE_TO = '2027-01-03';
     const SPECIAL = {};
-    const xmas = [['12:00', '15:00'], ['17:00', '22:00']];
-    for (let d = 14; d <= 30; d++) SPECIAL['2026-12-' + d] = xmas;
-    SPECIAL['2026-12-24'] = [['12:00', '22:00']];
-    SPECIAL['2026-12-25'] = [];
-    SPECIAL['2026-12-31'] = [['12:00', '23:00']];
-    SPECIAL['2027-01-01'] = [['17:00', '22:00']];
+    const festiveDay = [['12:00', '15:00'], ['17:00', '22:00']];
+    for (let d = 14; d <= 31; d++) SPECIAL['2026-12-' + d] = festiveDay;
+    SPECIAL['2027-01-02'] = festiveDay;
+    SPECIAL['2027-01-03'] = festiveDay;
+    SPECIAL['2026-12-24'] = [['12:00', '22:00']]; // Christmas Eve
+    SPECIAL['2026-12-25'] = [];                   // Christmas Day
+    SPECIAL['2026-12-31'] = [['12:00', '22:00']]; // New Year's Eve
+    SPECIAL['2027-01-01'] = [['17:00', '22:00']]; // New Year's Day
+
+    // What the footer / contact page show between FESTIVE_FROM and FESTIVE_TO.
+    const FESTIVE_ROWS = [
+      ['Daily', '12–3pm · 5–10pm'],
+      ['24 Dec', '12–10pm'],
+      ['25 Dec', 'Closed'],
+      ['31 Dec', '12–10pm'],
+      ['1 Jan', '5–10pm']
+    ];
 
     const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const pad = n => String(n).padStart(2, '0');
@@ -37,12 +51,8 @@
       h = h % 12 || 12;
       return m ? h + ':' + pad(m) + ap : h + ap;
     };
-    const fmtRange = ([a, b]) => {
-      const fa = fmt(a), fb = fmt(b);
-      // "5–9pm" when both ends share am/pm, else "11am–3pm"
-      return fa.slice(-2) === fb.slice(-2) ? fa.slice(0, -2) + '–' + fb : fa + '–' + fb;
-    };
-    const fmtDay = slots => slots.map(fmtRange).join(' · ');
+    const toMins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const keyOf = date => date.getUTCFullYear() + '-' + pad(date.getUTCMonth() + 1) + '-' + pad(date.getUTCDate());
 
     // Current date/time in the UK
     const parts = {};
@@ -51,14 +61,30 @@
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
     }).formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
     const today = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day));
+    const todayKey = keyOf(today);
     const nowMins = +parts.hour * 60 + +parts.minute;
-    const toMins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-
     const hoursFor = date => {
-      const key = date.getUTCFullYear() + '-' + pad(date.getUTCMonth() + 1) + '-' + pad(date.getUTCDate());
+      const key = keyOf(date);
       return key in SPECIAL ? SPECIAL[key] : WEEK[date.getUTCDay()];
     };
 
+    // Festive footer / contact page swap
+    if (todayKey >= FESTIVE_FROM && todayKey <= FESTIVE_TO) {
+      document.querySelectorAll('[data-kitchen-hours]').forEach(dl => {
+        const box = dl.parentElement;
+        const heading = box.querySelector('h4, .eyebrow');
+        if (heading) heading.textContent = 'Festive kitchen hours';
+        const h3 = box.querySelector('h3');
+        if (h3) h3.textContent = 'Open over Christmas';
+        dl.innerHTML = FESTIVE_ROWS.map(([d, t]) => '<dt>' + d + '</dt><dd>' + t + '</dd>').join('');
+        const note = box.querySelector('.hours-note');
+        if (note) note.innerHTML = '14 Dec – 3 Jan. Times shown are last food orders. Normal hours from 4 January. <a href="christmas.html">Festive menus</a>';
+      });
+    }
+
+    // Top bar
+    const openEl = document.querySelector('[data-open-today]');
+    if (!openEl) return;
     const todays = hoursFor(today);
     const current = todays.find(([o, c]) => toMins(o) <= nowMins && nowMins < toMins(c));
     const nextToday = todays.find(([o]) => toMins(o) > nowMins);
@@ -79,7 +105,7 @@
       }
     }
     if (text) openEl.textContent = text;
-  }
+  })();
 
   // Mobile nav toggle
   const toggle = document.querySelector('.nav-toggle');

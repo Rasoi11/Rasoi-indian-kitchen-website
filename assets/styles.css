@@ -1127,8 +1127,9 @@ p { margin: 0 0 1em; color: var(--charcoal); }
 .footer a:hover { color: var(--charcoal); }
 .hours { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; color: var(--charcoal); font-size: 0.9rem; }
 .hours dt { font-weight: 600; color: var(--ink); letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem; font-family: var(--font-body); }
-.hours dd { margin: 0; }
+.hours dd { margin: 0; white-space: nowrap; }
 .hours-note { margin: 12px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--muted); font-style: italic; }
+.hours-note a { text-decoration: underline; text-underline-offset: 2px; }
 .plain-list li { margin-bottom: 10px; font-size: 0.95rem; }
 .social { display: flex; gap: 22px; font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 500; }
 .social a { border-bottom: 1px solid transparent; padding-bottom: 3px; }
